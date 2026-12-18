@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orban RT Sender — RadioText ai processori Orban via telnet</title>
+    <meta name="description" content="Invia il testo RadioText ai processori Orban via telnet, leggendo il file testo della regia, con allarme di inattività a 5 minuti e testo di fallback. App Windows WinForms .NET Framework 4.7.2.">
+    <style>
+        :root {
+            --bg: #080c14;
+            --panel: #0f1624;
+            --panel-2: #121b2c;
+            --line: #1e2a40;
+            --text: #e8eef8;
+            --muted: #93a3ba;
+            --cyan: #22d3ee;
+            --blue: #3b82f6;
+            --green: #34d399;
+            --orange: #fb923c;
+            --violet: #a78bfa;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background: radial-gradient(1200px 600px at 80% -10%, rgba(34, 211, 238, .14), transparent 60%),
+                        radial-gradient(900px 500px at 0% 20%, rgba(59, 130, 246, .12), transparent 60%),
+                        var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+        a { color: var(--cyan); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+        .nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 18px 0;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+        .brand .logo {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: #04121c; font-size: 18px;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--muted); }
+        .nav-links a { color: var(--muted); }
+        .nav-links a:hover { color: var(--text); text-decoration: none; }
+        .hero { padding: 36px 0 26px; }
+        .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -.5px; }
+        .hero h1 span { background: linear-gradient(90deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero p.lead { font-size: 18px; color: #c3cfe0; max-width: 760px; margin: 0 0 22px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+        .badges li {
+            font-size: 12px; font-weight: 600; letter-spacing: .3px;
+            padding: 4px 10px; border-radius: 999px;
+            border: 1px solid var(--line); background: rgba(15, 22, 36, .8); color: #c3cfe0;
+        }
+        .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+            border: 1px solid var(--line); color: var(--text); background: var(--panel);
+            transition: transform .12s ease, border-color .12s ease, background .12s ease;
+        }
+        .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: #31456a; }
+        .btn.primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04121c; border-color: transparent; }
+        .btn.primary:hover { filter: brightness(1.06); }
+        .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+        .shot {
+            margin: 30px 0 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+            background: var(--panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+        }
+        .shot svg { display: block; width: 100%; height: auto; }
+        .shot figcaption { padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+        section { padding: 44px 0 8px; }
+        section h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.3px; }
+        section p.sub { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .card {
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px;
+        }
+        .card .ico {
+            width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+            font-size: 18px; margin-bottom: 10px; background: rgba(34, 211, 238, .12); color: var(--cyan);
+        }
+        .card:nth-child(3n+2) .ico { background: rgba(167, 139, 250, .12); color: var(--violet); }
+        .card:nth-child(3n) .ico { background: rgba(251, 146, 60, .12); color: var(--orange); }
+        .card h3 { margin: 0 0 6px; font-size: 16px; }
+        .card p { margin: 0; color: var(--muted); font-size: 14px; }
+        .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+        .col-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--cyan); margin: 0 0 10px; }
+        .steps { counter-reset: step; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+        .steps li {
+            counter-increment: step; position: relative; padding: 14px 16px 14px 58px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: #c3cfe0; font-size: 14px;
+        }
+        .steps li::before {
+            content: counter(step); position: absolute; left: 16px; top: 13px;
+            width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+            background: rgba(34, 211, 238, .24); color: #bdefff; font-weight: 700;
+        }
+        .inline-code, code {
+            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px;
+            background: rgba(34, 211, 238, .08); color: #bdefff; padding: 1px 6px; border-radius: 6px;
+        }
+        pre {
+            margin: 0; padding: 14px 16px; background: #070b12; border: 1px solid var(--line); border-radius: 12px;
+            overflow-x: auto; font-size: 13px; color: #c9e7f2; line-height: 1.55;
+        }
+        pre code { background: none; padding: 0; color: inherit; }
+        .files { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+        .files th, .files td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .files th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+        .files tr:last-child td { border-bottom: 0; }
+        .files td:first-child { white-space: nowrap; }
+        .files code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; color: #bdefff; background: none; padding: 0; }
+        .table-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+        footer { margin-top: 48px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+        footer a { color: var(--muted); text-decoration: underline; }
+        @media (max-width: 720px) { .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="nav">
+        <div class="brand"><span class="logo">◈</span> Orban RT Sender</div>
+        <nav class="nav-links">
+            <a href="#funzioni">Funzioni</a>
+            <a href="#come-funziona">Come funziona</a>
+            <a href="#configurazione">Configurazione</a>
+            <a href="#download">Download</a>
+            <a href="#sorgenti">Sorgenti</a>
+            <a href="https://github.com/matte27brcst/Orban-RT-Sender">GitHub</a>
+        </nav>
+    </div>
+
+    <div class="hero">
+        <h1>RadioText ai processori <span>Orban</span><br>via telnet.</h1>
+        <p class="lead">
+            Orban RT Sender legge il file testo aggiornato dalla regia e invia il testo RadioText ai processori
+            Orban via telnet. Funziona in continuo su macchine sempre accese: se il file non viene aggiornato
+            per 5 minuti compare un allarme e parte il testo di fallback.
+        </p>
+        <ul class="badges">
+            <li>Windows 10 / 11</li>
+            <li>Offline</li>
+            <li>App WinForms .NET Framework 4.7.2</li>
+            <li>Telnet</li>
+            <li>Processori Orban</li>
+            <li>Avvio automatico</li>
+        </ul>
+        <div class="cta">
+            <a class="btn primary" href="https://github.com/matte27brcst/Orban-RT-Sender/raw/main/release/orban-rt-sender.zip" target="_blank" rel="noopener">↓ Scarica ZIP (11 KB)</a>
+            <a class="btn" href="https://github.com/matte27brcst/Orban-RT-Sender" target="_blank" rel="noopener">↓ Sorgenti su GitHub</a>
+            <a class="btn" href="https://realevirtuale.it/software.html#orban" target="_blank" rel="noopener">realevirtuale.it</a>
+        </div>
+        <p class="note">Nello ZIP trovi l'eseguibile, i file di configurazione e un <code>orbanRT-config.ini</code> di esempio. Nessuna installazione richiesta.</p>
+    </div>
+
+    <figure class="shot">
+        <svg viewBox="0 0 1120 300" role="img" aria-label="Schema: il file testo della regia viene letto da Orban RT Sender, che invia RT= via telnet al processore Orban; se il file non cambia per 5 minuti invia il testo di fallback">
+            <rect width="1120" height="300" fill="#0b1220"/>
+            <g opacity=".35" stroke="#1e2a40">
+                <path d="M0 50H1120M0 100H1120M0 150H1120M0 200H1120M0 250H1120"/>
+                <path d="M112 0V300M224 0V300M336 0V300M448 0V300M560 0V300M672 0V300M784 0V300M896 0V300M1008 0V300"/>
+            </g>
+            <!-- regia file -->
+            <rect x="50" y="96" width="230" height="108" rx="14" fill="#121b2c" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="165" y="130" text-anchor="middle" fill="#e8eef8" font-family="Inter, Segoe UI, sans-serif" font-size="17" font-weight="700">File testo regia</text>
+            <text x="165" y="154" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="12">TXT aggiornato dalla regia</text>
+            <rect x="80" y="168" width="170" height="22" rx="6" fill="#0b1220" stroke="#1e2a40"/>
+            <text x="165" y="183" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, Consolas, monospace" font-size="11">"Radio Bruno · hit"</text>
+            <!-- arrow 1 -->
+            <g stroke="#22d3ee" stroke-width="2" fill="none">
+                <path d="M280 150 H 360"/>
+                <path d="M354 144 L 362 150 L 354 156"/>
+            </g>
+            <text x="320" y="140" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="10">ogni 2 s</text>
+            <!-- sender -->
+            <rect x="370" y="82" width="280" height="136" rx="16" fill="#121b2c" stroke="#3b82f6" stroke-width="1.6"/>
+            <text x="510" y="118" text-anchor="middle" fill="#e8eef8" font-family="Inter, Segoe UI, sans-serif" font-size="21" font-weight="700">Orban RT Sender</text>
+            <text x="510" y="142" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="12">confronta il testo · invia se cambia</text>
+            <rect x="400" y="164" width="220" height="36" rx="9" fill="#0b1220" stroke="#1e2a40"/>
+            <text x="510" y="187" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, Consolas, monospace" font-size="13">RT=… · QUIT</text>
+            <!-- arrow 2 -->
+            <g stroke="#a78bfa" stroke-width="2" fill="none">
+                <path d="M650 132 H 760"/>
+                <path d="M754 126 L 762 132 L 754 138"/>
+            </g>
+            <text x="705" y="122" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="10">telnet · hit &amp; run</text>
+            <!-- orban -->
+            <rect x="770" y="82" width="300" height="136" rx="16" fill="#121b2c" stroke="#a78bfa" stroke-width="1.6"/>
+            <text x="920" y="118" text-anchor="middle" fill="#e8eef8" font-family="Inter, Segoe UI, sans-serif" font-size="20" font-weight="700">Processore Orban</text>
+            <text x="920" y="144" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="12">RadioText / RDS</text>
+            <rect x="806" y="164" width="228" height="34" rx="9" fill="#0b1220" stroke="#1e2a40"/>
+            <text x="920" y="186" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, Consolas, monospace" font-size="12">IP : porta · es. 192.168.1.50:23</text>
+            <!-- fallback row -->
+            <rect x="370" y="236" width="700" height="40" rx="10" fill="rgba(251,146,60,.08)" stroke="rgba(251,146,60,.45)"/>
+            <text x="394" y="261" fill="#fdba74" font-family="JetBrains Mono, Consolas, monospace" font-size="12">5 minuti senza aggiornamenti → ALERT a video + invio unico del testo di fallback</text>
+        </svg>
+        <figcaption>Controllo del file ogni 2 secondi, invio telnet solo al cambio di testo, fallback dopo 5 minuti di inattività.</figcaption>
+    </figure>
+
+    <section id="funzioni">
+        <h2>Cosa fa</h2>
+        <p class="sub">Pensato per restare acceso e aggiornare il RadioText senza intervento della regia.</p>
+        <div class="grid">
+            <div class="card">
+                <div class="ico">⚡</div>
+                <h3>Connessione hit &amp; run</h3>
+                <p>Una connessione telnet breve per ogni cambio di testo: invia <code>RT=…</code> e poi <code>QUIT</code>, senza tenere aperta la sessione.</p>
+            </div>
+            <div class="card">
+                <div class="ico">⏱</div>
+                <h3>Controllo del file</h3>
+                <p>Legge il file testo della regia ogni 2 secondi con condivisione: nessun blocco mentre la regia scrive.</p>
+            </div>
+            <div class="card">
+                <div class="ico">🚨</div>
+                <h3>Allarme inattività</h3>
+                <p>Se il file non viene aggiornato per 5 minuti compare un ALERT a video e viene inviato il testo di fallback.</p>
+            </div>
+            <div class="card">
+                <div class="ico">🔁</div>
+                <h3>Testo di fallback</h3>
+                <p>Viene inviato una sola volta all'inizio dell'allarme; quando il file torna ad aggiornarsi il servizio riprende normalmente.</p>
+            </div>
+            <div class="card">
+                <div class="ico">📜</div>
+                <h3>Log a video</h3>
+                <p>Righe con orario, invii riusciti, allarmi ed errori di rete. Il registro si mantiene leggero sul lungo periodo.</p>
+            </div>
+            <div class="card">
+                <div class="ico">💾</div>
+                <h3>Configurazione INI</h3>
+                <p>IP, porta, percorso del file e fallback vengono salvati in <code>orbanRT-config.ini</code> e ricaricati all'avvio.</p>
+            </div>
+            <div class="card">
+                <div class="ico">▶️</div>
+                <h3>Avvio automatico</h3>
+                <p>All'apertura del programma carica la configurazione e avvia subito il monitoraggio.</p>
+            </div>
+            <div class="card">
+                <div class="ico">🖥</div>
+                <h3>Solo Windows, zero dipendenze</h3>
+                <p>App WinForms .NET Framework 4.7.2: un solo eseguibile, nessuna libreria esterna da installare.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="come-funziona">
+        <h2>Come funziona</h2>
+        <p class="sub">Dall'inserimento dei dati all'invio continuo.</p>
+        <ol class="steps">
+            <li>Indica <strong>IP</strong> e <strong>porta</strong> del processore Orban e seleziona il <strong>file testo</strong> della regia.</li>
+            <li>Scrivi un testo di <strong>fallback</strong> per i casi di inattività e premi <strong>Conneti e Avvia</strong>.</li>
+            <li>Il programma controlla il file ogni 2 secondi: quando il contenuto cambia, apre una connessione telnet, invia <code>RT=…</code> e chiude.</li>
+            <li>Se il file non viene aggiornato per 5 minuti compare un allarme e viene inviato il testo di fallback.</li>
+        </ol>
+    </section>
+
+    <section id="configurazione">
+        <h2>Configurazione</h2>
+        <p class="sub">Il file <code>orbanRT-config.ini</code> si trova nella cartella dell'eseguibile.</p>
+        <div class="cols">
+            <div>
+                <p class="col-title">Esempio di orbanRT-config.ini</p>
+                <pre><code>IP=192.168.1.50
+Port=23
+File=C:\regia\radiottext.txt
+Fallback=RT testo di fallback</code></pre>
+                <p class="note">I valori vengono salvati quando avvii o disconnetti il servizio e ricaricati all'apertura del programma.</p>
+            </div>
+            <div>
+                <p class="col-title">Campi</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>Chiave</th><th>Significato</th></tr>
+                        <tr><td><code>IP</code></td><td>Indirizzo del processore Orban</td></tr>
+                        <tr><td><code>Port</code></td><td>Porta telnet del processore (in genere 23)</td></tr>
+                        <tr><td><code>File</code></td><td>Percorso completo del file testo aggiornato dalla regia</td></tr>
+                        <tr><td><code>Fallback</code></td><td>Testo inviato in caso di inattività (5 minuti senza aggiornamenti)</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="download">
+        <h2>Download</h2>
+        <p class="sub">Pacchetto pronto all'uso per Windows 10/11. Richiede .NET Framework 4.7.2.</p>
+        <div class="cols">
+            <div>
+                <p class="col-title">Pacchetto compilato</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>File</th><th>Contenuto</th></tr>
+                        <tr><td><code>OrbanRT.exe</code></td><td>Programma (Windows)</td></tr>
+                        <tr><td><code>OrbanRT.exe.config</code></td><td>Configurazione .NET</td></tr>
+                        <tr><td><code>OrbanRT.exe.manifest</code></td><td>Manifest Windows</td></tr>
+                        <tr><td><code>orbanRT-config.ini</code></td><td>Configurazione di esempio</td></tr>
+                        <tr><td><code>release/orban-rt-sender.zip</code></td><td>Il pacchetto completo (11 KB) nel repository</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <p class="col-title">Requisiti</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>Voce</th><th>Valore</th></tr>
+                        <tr><td>Sistema</td><td>Windows 10 / 11</td></tr>
+                        <tr><td>Runtime</td><td>.NET Framework 4.7.2</td></tr>
+                        <tr><td>Connessione</td><td>Rete locale verso il processore Orban</td></tr>
+                        <tr><td>Installazione</td><td>Nessuna: estrai lo ZIP e avvia l'exe</td></tr>
+                        <tr><td>Protocollo</td><td>Telnet (comandi <code>RT=…</code> e <code>QUIT</code>)</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sorgenti">
+        <h2>Sorgenti e build</h2>
+        <p class="sub">App WinForms in C# per .NET Framework 4.7.2. Si compila con Visual Studio 2022.</p>
+        <div class="cols">
+            <div>
+                <p class="col-title">Come compilare</p>
+                <ol class="steps">
+                    <li>Apri <span class="inline-code">src/OrbanRT.slnx</span> in Visual Studio 2022.</li>
+                    <li>Compila in configurazione <span class="inline-code">Release</span>: l'eseguibile viene creato in <span class="inline-code">bin\Release\OrbanRT.exe</span>.</li>
+                    <li>Copia accanto all'eseguibile <span class="inline-code">OrbanRT.exe.config</span>, <span class="inline-code">OrbanRT.exe.manifest</span> e <span class="inline-code">orbanRT-config.ini</span>, oppure usa lo ZIP in <span class="inline-code">release/</span>.</li>
+                </ol>
+            </div>
+            <div>
+                <p class="col-title">File del progetto</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>Percorso</th><th>Contenuto</th></tr>
+                        <tr><td><code>src/OrbanRT.slnx</code></td><td>Soluzione Visual Studio</td></tr>
+                        <tr><td><code>src/OrbanRT/</code></td><td>Sorgenti C#: <code>Form1.cs</code>, <code>Form1.Designer.cs</code>, <code>Program.cs</code>, <code>Properties/</code></td></tr>
+                        <tr><td><code>src/OrbanRT/OrbanRT.csproj</code></td><td>Progetto WinForms .NET Framework 4.7.2</td></tr>
+                        <tr><td><code>release/orban-rt-sender.zip</code></td><td>Pacchetto compilato con configurazione</td></tr>
+                        <tr><td><code>docs/</code></td><td>Questa pagina del progetto</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Orban RT Sender — RadioText via telnet per processori Orban · <a href="https://realevirtuale.it/software.html#orban">RealeVirtuale</a> ·
+        <a href="https://github.com/matte27brcst/Orban-RT-Sender/raw/main/release/orban-rt-sender.zip">Scarica ZIP</a> ·
+        <a href="https://github.com/matte27brcst/Orban-RT-Sender">GitHub</a>
+    </footer>
+</div>
+</body>
+</html>
